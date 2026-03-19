@@ -1,34 +1,8 @@
-"use client";
-
+import { getEnforcementActions } from "@/actions/enforcements";
 import { AlertTriangle, TrendingUp, DollarSign, Search, ShieldAlert, ArrowUpRight } from "lucide-react";
 
-export default function EnforceIQ() {
-    const actions = [
-        {
-            company: "Megabank Corp",
-            regulator: "SEC",
-            penalty: "$125,000,000",
-            reason: "Recordkeeping failures (WhatsApp communications)",
-            date: "Jan 12, 2025",
-            riskLevel: "Critical"
-        },
-        {
-            company: "FinTech Sol",
-            regulator: "CFPB",
-            penalty: "$12,000,000",
-            reason: "Deceptive marketing practices",
-            date: "Feb 03, 2025",
-            riskLevel: "High"
-        },
-        {
-            company: "Global Insurer Ltd",
-            regulator: "NYDFS",
-            penalty: "$5,000,000",
-            reason: "Cybersecurity violations",
-            date: "Feb 15, 2025",
-            riskLevel: "Medium"
-        }
-    ];
+export default async function EnforceIQ() {
+    const { data: actions = [] } = await getEnforcementActions();
 
     return (
         <div className="flex flex-col gap-8 pb-10">

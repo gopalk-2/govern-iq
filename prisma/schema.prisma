@@ -1,13 +1,70 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
+// This is your Prisma schema file.
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  role      String   @default("User")
+  createdAt DateTime @default(now())
+
+  // Relations
+  assignedTasks WorkflowTask[] @relation("AssigneeTasks")
+}
+
+model Regulation {
+  id            String   @id @default(uuid())
+  title         String
+  summary       String
+  status        String   @default("Draft")
+  priority      String   @default("Medium")
+  publishedDate DateTime @default(now())
+
+  // Relations
+  assessments   ImpactAssessment[]
+}
+
+model ImpactAssessment {
+  id              String   @id @default(uuid())
+  regulationId    String
+  riskScore       Int      @default(0)
+  analysisSummary String
+  createdAt       DateTime @default(now())
+
+  regulation      Regulation @relation(fields: [regulationId], references: [id], onDelete: Cascade)
+}
+
+model WorkflowTask {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  status      String   @default("Pending") // Pending, In Progress, Completed
+  dueDate     DateTime?
+  assigneeId  String?
+
+  assignee    User?    @relation("AssigneeTasks", fields: [assigneeId], references: [id], onDelete: SetNull)
+}
+
+model EnforcementAction {
+  id            String   @id @default(uuid())
+  company       String
+  regulator     String
+  penaltyAmount Float
+  reason        String
+  riskLevel     String   @default("Medium") // Low, Medium, High, Critical
+  date          DateTime @default(now())
+}
+
+model AuditCertification {
+  id             String   @id @default(uuid())
+  framework      String
+  status         String   @default("Active") // Active, Expired, Pending
+  expirationDate DateTime
 }
